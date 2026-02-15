@@ -1,5 +1,5 @@
 import type { Album, CollectionSummary } from "@/types";
-import { hasSupabaseConfig, supabaseSelect } from "@/lib/supabase";
+import { hasSupabaseConfig, supabaseInsert, supabaseSelect } from "@/lib/supabase";
 
 export async function getCollectionSummary(): Promise<{
   summary: CollectionSummary;
@@ -30,4 +30,26 @@ export async function getCollectionSummary(): Promise<{
       cd,
     },
   };
+}
+
+type CreateAlbumInput = {
+  title: string;
+  artist: string;
+  format: "vinyl" | "cd";
+  year?: number;
+  genre?: string;
+  is_wishlist?: boolean;
+};
+
+export async function createAlbum(input: CreateAlbumInput): Promise<void> {
+  const payload = {
+    title: input.title,
+    artist: input.artist,
+    format: input.format,
+    year: input.year ?? null,
+    genre: input.genre ?? null,
+    is_wishlist: Boolean(input.is_wishlist),
+  };
+
+  await supabaseInsert("albums", payload);
 }
